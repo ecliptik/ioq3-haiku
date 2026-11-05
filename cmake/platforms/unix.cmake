@@ -20,3 +20,7 @@ list(APPEND COMMON_LIBRARIES
     ${CMAKE_DL_LIBS}    # Dynamic loader
     m                   # Math library
 )
+
+if(HAIKU)
+    list(APPEND COMMON_LIBRARIES network)   # sockets live in libnetwork
+endif()

@@ -265,6 +265,38 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #endif
 
+//================================================================= HAIKU ===
+
+#ifdef __HAIKU__
+
+#include <endian.h>
+
+#define OS_STRING "haiku"
+#define ID_INLINE inline
+#define PATH_SEP '/'
+
+#if defined __x86_64__
+#undef idx64
+#define idx64 1
+#define ARCH_STRING "x86_64"
+#define HAVE_VM_COMPILED
+#elif defined __i386__
+#define ARCH_STRING "x86"
+#define HAVE_VM_COMPILED
+#elif defined __aarch64__
+#define ARCH_STRING "arm64"
+#endif
+
+#if __BYTE_ORDER == __BIG_ENDIAN
+#define Q3_BIG_ENDIAN
+#else
+#define Q3_LITTLE_ENDIAN
+#endif
+
+#define DLL_EXT ".so"
+
+#endif
+
 //================================================================= SUNOS ===
 
 #ifdef __sun
