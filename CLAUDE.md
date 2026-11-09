@@ -34,4 +34,9 @@ Test data: OpenArena 0.8.8's paks (cached on the claude VM in
 `~/config/non-packaged/data/openarena/baseoa`. Run them with
 `+set com_basegame baseoa +set fs_basepath <dir with baseoa>`; ioquake3 checks a `pak0.pk3`
 in the base game against id's checksums, so link it under another name (psdoom-plus's
-`psdoom-q3` links it as `pak0-oa.pk3`).
+`psdoom-q3` links it as `pak0-oa.pk3`). Those paks are Debian's, whose `vm/*.qvm` are stubs:
+for the client, build the QVMs in the guest with `haiku/tools/oa-qvms.sh` (OpenArena's
+gamecode, branch `oa-0.8.8`, and the q3lcc/q3asm from `build/tools/Release`) and put them in
+`<fs_homepath>/baseoa/vm/`. The VM has no sound card: run the client with `+set s_initsound 0`
+(SDL's Haiku audio path crashes Haiku's mixer there), or `SDL_AUDIODRIVER=dummy`. Without a
+`+quit` a crash leaves the team suspended by debug_server: `kill -9` it.
