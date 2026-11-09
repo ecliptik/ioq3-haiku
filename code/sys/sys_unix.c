@@ -106,8 +106,9 @@ static int Sys_Exec( void )
 		// Child
 		execvp( execArgv[ 0 ], execArgv );
 
-		// Failed to execute
-		exit( -1 );
+		// Failed to execute; _exit() so the child doesn't run the
+		// parent's atexit handlers (SDL, GL) which can hang it
+		_exit( -1 );
 
 		return -1;
 	}
