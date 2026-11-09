@@ -338,6 +338,21 @@ void GLimp_InitExtraExtensions(void)
 		if (glRefConfig.directStateAccess)
 		{
 			QGL_EXT_direct_state_access_PROCS;
+
+			// Some GL libraries list the extension without exporting all of
+			// its functions (Mesa on Haiku, where SDL only finds the symbols
+			// that libGL exports), so keep the fallbacks if any is missing.
+#undef GLE
+#define GLE(ret, name, ...) if (!qgl##name) glRefConfig.directStateAccess = qfalse;
+			QGL_EXT_direct_state_access_PROCS;
+#undef GLE
+#define GLE(ret, name, ...) qgl##name = GLDSA_##name;
+			if (!glRefConfig.directStateAccess)
+			{
+				QGL_EXT_direct_state_access_PROCS;
+			}
+#undef GLE
+#define GLE(ret, name, ...) qgl##name = (name##proc *) SDL_GL_GetProcAddress("gl" #name);
 		}
 
 		ri.Printf(PRINT_ALL, result[glRefConfig.directStateAccess], extension);
