@@ -51,6 +51,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "../qcommon/q_shared.h"
 #include "../qcommon/qcommon.h"
 
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
+#include <pthread.h>
+#define USE_MAIN_THREAD_QUIT
+static pthread_t sys_mainThread;
+static volatile sig_atomic_t sys_quitSignal = 0;
+#endif
+
 static char binaryPath[ MAX_OSPATH ] = { 0 };
 static char installPath[ MAX_OSPATH ] = { 0 };
 
@@ -779,6 +786,29 @@ void Sys_SigHandler( int signal )
 		Sys_Exit( 2 );
 }
 
+#ifdef USE_MAIN_THREAD_QUIT
+/*
+=================
+Sys_QuitSigHandler
+
+A SIGTERM or SIGINT can land on any thread that doesn't block it, such as
+a window or audio thread, and shutting the renderer down from there can
+crash (Haiku's BGLView refuses it). Leave the first one to the main loop;
+a second one, or one on the main thread, is handled at once.
+=================
+*/
+static void Sys_QuitSigHandler( int signal )
+{
+	if( !sys_quitSignal && !pthread_equal( pthread_self( ), sys_mainThread ) )
+	{
+		sys_quitSignal = signal;
+		return;
+	}
+
+	Sys_SigHandler( signal );
+}
+#endif
+
 /*
 =================
 main
@@ -886,8 +916,14 @@ int main( int argc, char **argv )
 	signal( SIGILL, Sys_SigHandler );
 	signal( SIGFPE, Sys_SigHandler );
 	signal( SIGSEGV, Sys_SigHandler );
+#ifdef USE_MAIN_THREAD_QUIT
+	sys_mainThread = pthread_self( );
+	signal( SIGTERM, Sys_QuitSigHandler );
+	signal( SIGINT, Sys_QuitSigHandler );
+#else
 	signal( SIGTERM, Sys_SigHandler );
 	signal( SIGINT, Sys_SigHandler );
+#endif
 
 #ifdef __EMSCRIPTEN__
 	emscripten_set_main_loop( Com_Frame, 0, 1 );
@@ -895,6 +931,11 @@ int main( int argc, char **argv )
 	while( 1 )
 	{
 		Com_Frame( );
+
+#ifdef USE_MAIN_THREAD_QUIT
+		if( sys_quitSignal )
+			Sys_SigHandler( sys_quitSignal );
+#endif
 	}
 #endif
 
