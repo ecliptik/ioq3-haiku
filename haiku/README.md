@@ -75,10 +75,6 @@ which is the place for your own data under a packaged (read-only) install.
   nobody has heard it, and real sound cards are untested. On a machine with no sound card at
   all, Haiku's audio mixer add-on crashes when SDL connects (a Haiku bug, not ioquake3's);
   run with `SDL_AUDIODRIVER=dummy` or `+set s_initsound 0` there.
-- Sending the client SIGTERM or SIGINT while a map is loaded crashes it on the way out: Haiku
-  delivers the signal to the window thread, and `Sys_SigHandler` shuts the renderer down from
-  there, which BGLView refuses. Quitting from the menu or the console, or closing the window,
-  is clean.
 
 ## Game data
 

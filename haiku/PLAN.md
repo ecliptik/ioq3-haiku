@@ -70,10 +70,11 @@ upstream and packaged in HaikuPorts.
 
 ## Open questions
 
-- SIGTERM/SIGINT with a map loaded crashes the client on exit: Haiku delivers the signal to
-  the BWindow thread and `Sys_SigHandler` runs `CL_Shutdown` there (BGLView::UnlockGL from the
-  wrong thread). Same with real and dummy audio, so not a sound bug. Fix: block those signals
-  in non-main threads, or have the handler post a quit. Found 2026-12-06, not fixed yet.
+- ~~SIGTERM/SIGINT with a map loaded crashes the client on exit?~~ Fixed 2026-12-06: Haiku
+  delivered the signal to the BWindow thread and `Sys_SigHandler` ran `CL_Shutdown` there
+  (BGLView::UnlockGL from the wrong thread). Now a SIGTERM/SIGINT off the main thread sets a
+  flag the main loop acts on (commit "unix: handle SIGTERM and SIGINT on the main thread");
+  tested in-game with real and dummy audio, and on the dedicated server.
 
 - ~~Does the x86_64 QVM JIT work under Haiku's memory protection?~~ Yes: cgame, ui and qagame
   QVMs compile and run (2026-11-09).
