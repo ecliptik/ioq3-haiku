@@ -501,6 +501,40 @@ char *Sys_DefaultHomeStatePath(void)
 
 #endif
 
+#ifdef __HAIKU__
+
+#ifndef HAIKU_DATA_DIRECTORY
+#define HAIKU_DATA_DIRECTORY "ioquake3"
+#endif
+
+/*
+==================
+Sys_HaikuDataPath
+
+When the binary is in one of Haiku's installation locations (packaged or
+non-packaged, system or user), the game data is in that location's data
+directory, e.g. /boot/system/data/ioquake3; anywhere else, such as a build
+tree, it's next to the binary.
+==================
+*/
+char *Sys_HaikuDataPath( const char *binaryPath )
+{
+	static char dataPath[ MAX_OSPATH ] = { 0 };
+
+	if( !*dataPath )
+	{
+		if( find_path( B_APP_IMAGE_SYMBOL, B_FIND_PATH_DATA_DIRECTORY,
+			HAIKU_DATA_DIRECTORY, dataPath, sizeof(dataPath) ) != B_OK )
+		{
+			Q_strncpyz( dataPath, binaryPath, sizeof(dataPath) );
+		}
+	}
+
+	return dataPath;
+}
+
+#endif
+
 /*
 ================
 Sys_SteamPath

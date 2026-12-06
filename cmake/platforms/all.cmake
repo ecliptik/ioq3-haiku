@@ -1,4 +1,5 @@
 include(platforms/emscripten)
+include(platforms/haiku)
 include(platforms/linux)
 include(platforms/macos)
 include(platforms/unix)

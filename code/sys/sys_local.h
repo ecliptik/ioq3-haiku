@@ -57,6 +57,10 @@ char *Sys_BinaryPathRelative( const char *relative );
 char *Sys_StripAppBundle( char *pwd );
 #endif
 
+#ifdef __HAIKU__
+char *Sys_HaikuDataPath( const char *binaryPath );
+#endif
+
 void Sys_GLimpSafeInit( void );
 void Sys_GLimpInit( void );
 void Sys_PlatformInit( void );

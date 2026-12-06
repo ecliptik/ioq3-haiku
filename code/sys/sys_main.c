@@ -741,6 +741,8 @@ char *Sys_ParseProtocolUri( const char *uri )
 #		define DEFAULT_BASEDIR Sys_BinaryPathRelative(DEFAULT_RELATIVE_BASEDIR)
 #	elif defined(__APPLE__)
 #		define DEFAULT_BASEDIR Sys_StripAppBundle(Sys_BinaryPath())
+#	elif defined(__HAIKU__)
+#		define DEFAULT_BASEDIR Sys_HaikuDataPath(Sys_BinaryPath())
 #	else
 #		define DEFAULT_BASEDIR Sys_BinaryPath()
 #	endif
