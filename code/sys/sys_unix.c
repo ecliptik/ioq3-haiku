@@ -42,6 +42,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <time.h>
 #include <sys/resource.h>
 
+#ifdef __HAIKU__
+#include <FindDirectory.h>
+#endif
+
 qboolean stdinIsATTY;
 
 static char execBuffer[ 1024 ];
@@ -114,25 +118,43 @@ static int Sys_Exec( void )
 	}
 }
 
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__HAIKU__)
 
 /*
 ==================
 Sys_DefaultHomePath
+
+macOS: ~/Library/Application Support/<name>
+Haiku: ~/config/settings/<name>
 ==================
 */
 static char *Sys_DefaultHomePath(void)
 {
 	static char homePath[ MAX_OSPATH ] = { 0 };
-	char *p;
 
 	if( !*homePath )
 	{
+#ifdef __HAIKU__
+		char settingsPath[ MAX_OSPATH ];
+
+		if( find_directory( B_USER_SETTINGS_DIRECTORY, -1, false,
+			settingsPath, sizeof(settingsPath) ) == B_OK )
+		{
+			Com_sprintf( homePath, sizeof(homePath), "%s%c",
+				settingsPath, PATH_SEP );
+		}
+#else
+		char *p;
+
 		if( ( p = getenv( "HOME" ) ) != NULL )
 		{
 			Com_sprintf( homePath, sizeof(homePath), "%s%c%s",
 				p, PATH_SEP, "Library/Application Support/" );
+		}
+#endif
 
+		if( *homePath )
+		{
 			if( com_homepath && com_homepath->string[0] )
 				Q_strcat(homePath, sizeof(homePath), com_homepath->string);
 			else
@@ -147,7 +169,7 @@ char *Sys_DefaultHomeConfigPath(void) { return Sys_DefaultHomePath(); }
 char *Sys_DefaultHomeDataPath(void)   { return Sys_DefaultHomePath(); }
 char *Sys_DefaultHomeStatePath(void)  { return Sys_DefaultHomePath(); }
 
-#else // __APPLE__
+#else // __APPLE__ || __HAIKU__
 
 /*
 ==================
