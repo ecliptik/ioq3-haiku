@@ -25,7 +25,7 @@ land in `build/Release/`.
 
 Test VM: `tv-haiku` (Haiku R1/beta6 x86_64, user `user`) on the VM host, off by default. Control it
 with `ssh -i ~/.ssh/testvm-ctl <user>@<vm-host> {status|start|stop|revert}
-tv-haiku`, reach it with `ssh tv-haiku`, and **always stop it when done**. At most two test
+tv-haiku` (`example` stands for the real tailnet name; this repo is public), reach it with `ssh tv-haiku`, and **always stop it when done**. At most two test
 guests may run at once (shared with psdoom-plus and geomys-haiku). Copy the tree with
 `git ls-files | tar -cf - -T - | ssh tv-haiku 'tar -xf - -C ioq3-haiku'`.
 
