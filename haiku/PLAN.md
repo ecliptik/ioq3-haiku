@@ -20,7 +20,7 @@ upstream and packaged in HaikuPorts.
      libnetwork.
    - [x] `ioq3ded` builds on x86_64 (gcc 13) and runs OpenArena 0.8.8 with a native `qagame` and
      bots (psdoom-plus's real-signal test: 8/8).
-2. **Client** ✅ (2026-11-09, but sound is untested on real audio hardware)
+2. **Client** ✅ (2026-11-09; sound on emulated HDA 2026-12-06, real sound cards untested)
    - [x] Build `ioquake3` with SDL2; load the GL1 and GL2 renderers (dlopen) on Mesa. The whole
      tree builds, QVM tools included, after renaming lcc's `kill()` (Haiku's `<stdlib.h>`
      declares one). GL2 needed a fallback: Haiku's Mesa lists `GL_EXT_direct_state_access` but
@@ -29,17 +29,36 @@ upstream and packaged in HaikuPorts.
      protection trouble), windowed 800x600 and fullscreen 1280x800, GL1 and GL2 on llvmpipe.
      Screenshots in `screenshots/`. Keyboard/mouse and joystick init are clean; mouse grab
      not tried by hand.
-   - [ ] SDL audio on real hardware. The VM has no sound card and Haiku's mixer add-on
-     crashes when SDL connects there; with `SDL_AUDIODRIVER=dummy` the sound system runs.
+   - [x] SDL audio on emulated hardware (2026-12-06): tv-haiku now has QEMU's `ich9-intel-hda`
+     (audio backend none, so silent on the host). Haiku's `hda` driver takes it, SDL's `haiku`
+     driver opens at 22050 Hz/2 ch/512 samples, and the client plays oa_minia with a bot and
+     quits cleanly with sound on; the media add-on server survives. Emulated, not a real card.
+   - [ ] SDL audio on a real sound card (no Haiku machine with one on record). Without any
+     sound card Haiku's mixer add-on crashes when SDL connects; `SDL_AUDIODRIVER=dummy` works.
    - [x] Optional parts: Ogg Vorbis/Opus, VoIP and Mumble build in; libcurl (base system) and
      OpenAL Soft 1.21.1 (`openal` package, tested with its null backend) load at run time.
    - [x] A fatal error no longer hangs: `Sys_Exec`'s forked child used `exit()` when no
      dialog program existed, and ran the parent's atexit handlers.
-3. **Haiku conventions**
-   - [ ] Home path under `~/config/settings/ioquake3` (`find_directory`), not `~/.q3a`.
-   - [ ] Data path for packages (`/boot/system/data/ioquake3`) and non-packaged installs.
-   - [ ] App signature, icon (rdef) and a Deskbar entry.
-   - [ ] Error dialogs with Haiku's `alert` (ioquake3 only knows zenity, kdialog, xmessage).
+3. **Haiku conventions** ✅ (2026-12-06, except the Deskbar entry, which moves to Phase 5)
+   - [x] Home path `~/config/settings/Quake3` (`find_directory(B_USER_SETTINGS_DIRECTORY)`) for
+     config, data and state alike, as on macOS, instead of XDG's `~/.config`/`~/.local`. The
+     plan said `ioquake3`; the code uses `HOMEPATH_NAME` (`Quake3`) as every other platform does,
+     so standalone games built from ioq3 get their own name.
+   - [x] Data path: `find_path(B_APP_IMAGE_SYMBOL, B_FIND_PATH_DATA_DIRECTORY, "ioquake3")`, i.e.
+     `/boot/system/data/ioquake3` for a packaged binary, `.../non-packaged/data/ioquake3` (system
+     or user) for non-packaged ones; a binary anywhere else (a build tree) keeps its own
+     directory. Tested from `~/config/non-packaged/apps/ioquake3` (client and server) and
+     `/boot/system/non-packaged/apps/ioquake3` (server); the packaged case needs an `.hpkg`.
+   - [x] App signature `application/x-vnd.ioquake.ioquake3`, version and HVIF icon from
+     `misc/haiku/ioquake3.rdef.in` (rc + xres + mimeset at build time). SDL's BApplication picks
+     the signature up (`roster` shows it). The icon is `misc/quake3.svg` converted by
+     [tools/svg2hvif.py](tools/svg2hvif.py); an upstream PR needs that tool or an Icon-O-Matic
+     file alongside.
+   - [ ] Deskbar entry: the HaikuPorts recipe's job (`addAppDeskbarSymlink`), see Phase 5.
+   - [x] Dialogs with `alert` (`--stop` for errors, `--idea` with No/Yes for questions, the
+     default button last); folders open with `open`. Tested on the abnormal-exit question
+     (real alert, plus a stand-in `alert` for each answer) and the "Couldn't load default.cfg"
+     error.
 4. **32-bit Haiku** (x86, gcc 13 secondary architecture), if it's cheap.
 5. **Packaging**
    - [ ] HaikuPorts recipe `ioquake3` (+ maybe an OpenArena recipe on top of it, replacing the
@@ -50,6 +69,11 @@ upstream and packaged in HaikuPorts.
    - [ ] Pull request to HaikuPorts (needs the owner's OK).
 
 ## Open questions
+
+- SIGTERM/SIGINT with a map loaded crashes the client on exit: Haiku delivers the signal to
+  the BWindow thread and `Sys_SigHandler` runs `CL_Shutdown` there (BGLView::UnlockGL from the
+  wrong thread). Same with real and dummy audio, so not a sound bug. Fix: block those signals
+  in non-main threads, or have the handler post a quit. Found 2026-12-06, not fixed yet.
 
 - ~~Does the x86_64 QVM JIT work under Haiku's memory protection?~~ Yes: cgame, ui and qagame
   QVMs compile and run (2026-11-09).
